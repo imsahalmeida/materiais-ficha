@@ -39,7 +39,7 @@ p{margin:0 0 14px}
 .card{background:var(--off);color:var(--bor);border-radius:20px;padding:30px 24px;outline:2.5px dashed var(--bor);outline-offset:-10px;box-shadow:0 18px 34px rgba(23,17,18,.35);margin-top:8px}
 .card h2{font:900 26px/1.1 Poppins,sans-serif;text-transform:uppercase;letter-spacing:-.5px;margin:0 0 6px}
 label{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
-input[type=text],input[type=email]{width:100%;font:16px Poppins,sans-serif;padding:14px 16px;border-radius:12px;border:2px solid var(--bor);background:#fff8ee;color:var(--pre)}
+input[type=text],input[type=email],input[type=tel]{width:100%;font:16px Poppins,sans-serif;padding:14px 16px;border-radius:12px;border:2px solid var(--bor);background:#fff8ee;color:var(--pre)}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--lar);outline-offset:2px}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;line-height:1.45}
 .check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--bor)}
@@ -76,9 +76,11 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
       <input id="nome" name="nome" type="text" autocomplete="given-name" required>
       <label for="email">Seu melhor e-mail</label>
       <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+      <label for="whats">Seu WhatsApp com DDD</label>
+      <input id="whats" name="whats" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="(11) 90000-0000" required>
       <label for="insta">Seu @ do Instagram (opcional)</label>
       <input id="insta" name="insta" type="text" autocomplete="off" placeholder="@">
-      <label class="check" for="aceite"><input id="aceite" name="aceite" type="checkbox"> Aceito receber e-mails da Sarah Almeida com materiais e novidades. Posso sair quando quiser.</label>
+      <label class="check" for="aceite"><input id="aceite" name="aceite" type="checkbox"> Aceito receber e-mails e mensagens no WhatsApp da Sarah Almeida com materiais e novidades. Posso sair quando quiser.</label>
       <button class="btn" id="enviar" type="submit">Quero o meu prompt</button>
       <div class="erro" id="erro" role="alert"></div>
     </form>
@@ -146,13 +148,15 @@ function liberar(nome){
   $('liberado').scrollIntoView({behavior:'smooth',block:'start'});
 }
 try{const s=JSON.parse(localStorage.getItem('fichaLiberada')||'null');if(s)liberar(s.nome)}catch(e){}
+$('whats').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,11);let o=d;if(d.length>2)o='('+d.slice(0,2)+') '+d.slice(2);if(d.length>7)o='('+d.slice(0,2)+') '+d.slice(2,d.length-4)+'-'+d.slice(-4);e.target.value=o});
 $('form').addEventListener('submit',async ev=>{
   ev.preventDefault();
-  const nome=$('nome').value.trim(),email=$('email').value.trim(),insta=$('insta').value.trim();
+  const nome=$('nome').value.trim(),email=$('email').value.trim(),insta=$('insta').value.trim(),whats=$('whats').value.replace(/\D/g,'');
   if(!nome){$('erro').textContent='Coloca o seu nome.';return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('erro').textContent='Confere o e-mail, parece que tem algo errado.';return}
+  if(whats.length<10||whats.length>13){$('erro').textContent='Confere o WhatsApp com DDD, tipo (11) 90000-0000.';return}
   $('erro').textContent='';$('enviar').disabled=true;$('enviar').textContent='Liberando...';
-  const dados=new URLSearchParams({nome,email,insta,aceite:$('aceite').checked?'sim':'não',origem:'prompt-da-ficha',pagina:location.href});
+  const dados=new URLSearchParams({nome,email,whats,insta,aceite:$('aceite').checked?'sim':'não',origem:'prompt-da-ficha',pagina:location.href});
   enviarParaPlanilha(dados);
   await new Promise(r=>setTimeout(r,900));
   try{localStorage.setItem('fichaLiberada',JSON.stringify({nome}))}catch(e){}
