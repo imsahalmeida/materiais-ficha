@@ -9,7 +9,7 @@
 <meta property="og:description" content="Ensine o Claude a criar com a sua cara. Ebook gratuito da @imsahalmeida.">
 <meta property="og:image" content="foto.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Instrument+Serif:ital@1&family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Instrument+Serif:ital@1&family=Pacifico&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* ====== CONFIGURAÇÃO: cole aqui o link do seu Apps Script (passo 2 do guia) ====== */
 </style>
@@ -54,6 +54,17 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .assin{margin-top:34px;text-align:center}
 .assin b{display:block;font:400 34px/1.05 Pacifico,cursive;color:var(--lar);text-shadow:0 5px 12px rgba(23,17,18,.3)}
 .assin span{font-weight:700;letter-spacing:3px;font-size:14px}
+
+.codebox{margin-top:18px;border-radius:22px;overflow:hidden;background:var(--pre);box-shadow:0 18px 34px rgba(23,17,18,.4)}
+.cb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 20px;background:var(--bor)}
+.cb-label{font:700 14px/1.2 Poppins,sans-serif;color:var(--off)}
+.cb-btn{flex:none;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--lar);color:var(--off);font:700 15px Poppins,sans-serif;cursor:pointer;outline:2px dashed var(--off);outline-offset:-6px}
+.cb-btn.ok{background:var(--off);color:var(--bor);outline-color:var(--bor)}
+.cb-body{margin:0;padding:22px 20px;max-height:62vh;overflow-y:auto;white-space:pre-wrap;font:14px/1.75 "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--off);-webkit-overflow-scrolling:touch}
+.cb-body:focus-visible{outline:2px solid var(--lar);outline-offset:-4px}
+.cb-body .hb{color:var(--lar);font-weight:700}
+.cb-body .pill{background:var(--lar);color:var(--off);border-radius:6px;padding:1px 6px;font-weight:700}
+.cb-hint{font:12px Poppins,sans-serif;text-align:center;padding:8px;color:var(--off);opacity:.6;background:var(--pre)}
 </style>
 </head>
 <body>
@@ -90,30 +101,33 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
   <section id="liberado">
     <div class="card">
       <h2>Prontinho, <span id="ola"></span></h2>
-      <p style="font-size:15px">Toque em copiar, abra uma conversa nova no Claude e cole. Depois baixe o PDF com o passo a passo completo.</p>
-      <button class="btn" id="copiar" type="button">Copiar prompt</button>
-      <a class="btn vinho" id="pdf" href="#" target="_blank" rel="noopener">Baixar o PDF</a>
+      <p style="font-size:15px;margin:0">Toque em copiar, abra uma conversa nova no Claude e cole. Depois baixe o PDF com o passo a passo completo.</p>
     </div>
-    <div class="caixa"><pre id="txt">Você vai ser minha diretora criativa e editora de conteúdo. Antes de criar qualquer coisa pra mim, quero que você me conheça de verdade.
+    <div class="codebox">
+      <div class="cb-top">
+        <span class="cb-label">prompt · ficha de identidade</span>
+        <button class="cb-btn" id="copiar" type="button">Copiar prompt</button>
+      </div>
+      <pre id="txt" class="cb-body" tabindex="0">Você vai ser minha diretora criativa e editora de conteúdo. Antes de criar qualquer coisa pra mim, quero que você me conheça de verdade.
 
-Faça uma entrevista comigo em 5 blocos. Mande UM bloco por vez, espere eu responder e só depois siga pro próximo. Se alguma resposta minha ficar vaga, me pergunte de novo de um jeito mais específico antes de avançar.
+Faça uma entrevista comigo em 5 blocos. Mande <span class="pill">UM bloco</span> por vez, espere eu responder e só depois siga pro próximo. Se alguma resposta minha ficar vaga, me pergunte de novo de um jeito mais específico antes de avançar.
 
-BLOCO 1 · QUEM EU SOU
+<span class="hb">BLOCO 1 · QUEM EU SOU</span>
 Meu nome, o que eu faço, meus nichos, pra quem eu falo e qual é o meu objetivo agora (fechar com marcas, crescer, vender, tudo junto).
 
-BLOCO 2 · COMO EU FALO
+<span class="hb">BLOCO 2 · COMO EU FALO</span>
 Como eu falo nos vídeos e nas legendas, gírias e expressões que eu uso, palavras que eu nunca usaria, se uso emoji (quais), se sou mais engraçada, direta, fofa ou séria. Peça pra eu colar 2 ou 3 legendas minhas que eu goste e analise o meu jeito de escrever a partir delas.
 
-BLOCO 3 · MEU VISUAL
+<span class="hb">BLOCO 3 · MEU VISUAL</span>
 Cores, fontes, estética e referências. Peça prints do meu feed e de 3 perfis que eu admiro. Analise os prints e me devolva o que você enxergou: cores em código hex, estilo das fontes, composição das fotos e o clima geral. Confirme comigo antes de seguir.
 
-BLOCO 4 · EDIÇÃO DE VÍDEO
+<span class="hb">BLOCO 4 · EDIÇÃO DE VÍDEO</span>
 Como eu gosto das legendas (cor, tamanho, posição), se gosto de elementos na tela, efeitos sonoros, cortes rápidos ou lentos, e o que me irrita numa edição.
 
-BLOCO 5 · CONTEÚDO PRA MARCAS (UGC)
+<span class="hb">BLOCO 5 · CONTEÚDO PRA MARCAS (UGC)</span>
 Quais nichos eu atendo, que tipo de vídeo eu entrego (produzido, lo-fi, depoimento, unboxing, tutorial), o que eu não faço de jeito nenhum e as regras que eu sigo nas entregas (sem legenda embutida, versão com e sem música, variações de gancho etc.).
 
-Quando terminar os 5 blocos, monte a minha FICHA DE IDENTIDADE com estes tópicos:
+Quando terminar os 5 blocos, monte a minha <span class="pill">FICHA DE IDENTIDADE</span> com estes tópicos:
 1. Quem eu sou (3 linhas)
 2. Meu tom de voz: como eu falo, palavras que uso, palavras proibidas
 3. Regras de texto: frases curtas, sem travessão, sem &quot;não é X, é Y&quot;, sem &quot;descubra o segredo&quot;, sem emoji de foguete, sem cara de IA
@@ -124,7 +138,10 @@ Quando terminar os 5 blocos, monte a minha FICHA DE IDENTIDADE com estes tópico
 
 Depois da ficha, faça um teste: escreva 3 legendas curtas sobre temas do meu nicho usando a ficha. Eu vou dizer qual tem mais a minha cara e o que ajustar. Atualize a ficha com os meus ajustes e me entregue a versão final pronta pra eu salvar.
 
-Pode começar pelo Bloco 1.</pre></div>
+Pode começar pelo Bloco 1.</pre>
+      <div class="cb-hint">role pra ver o prompt inteiro</div>
+    </div>
+    <a class="btn vinho" id="pdf" href="#" target="_blank" rel="noopener">Baixar o PDF</a>
   </section>
 
   <div class="assin"><b>Sarah Almeida</b><span>@IMSAHALMEIDA</span></div>
@@ -164,9 +181,9 @@ $('form').addEventListener('submit',async ev=>{
 });
 $('copiar').addEventListener('click',async()=>{
   const b=$('copiar');
-  try{await navigator.clipboard.writeText($('txt').textContent);b.textContent='Copiado! Agora cole no Claude'}
+  try{await navigator.clipboard.writeText($('txt').textContent);b.textContent='Copiado!';b.classList.add('ok')}
   catch(e){const r=document.createRange();r.selectNodeContents($('txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Texto selecionado: toque em Copiar'}
-  setTimeout(()=>b.textContent='Copiar prompt',4000);
+  setTimeout(()=>{b.textContent='Copiar prompt';b.classList.remove('ok')},3500);
 });
 }
 </script>
