@@ -131,6 +131,14 @@ Pode começar pelo Bloco 1.</pre></div>
 {
 const $=id=>document.getElementById(id);
 $('pdf').href=PDF_URL;
+function enviarParaPlanilha(dados){
+  // envia por um formulário escondido (funciona em qualquer navegador, sem bloqueio de CORS)
+  let alvo=document.getElementById('alvo-planilha');
+  if(!alvo){alvo=document.createElement('iframe');alvo.name='alvo-planilha';alvo.id='alvo-planilha';alvo.style.display='none';document.body.appendChild(alvo)}
+  const f=document.createElement('form');f.method='POST';f.action=SCRIPT_URL;f.target='alvo-planilha';f.style.display='none';
+  for(const [k,v] of dados.entries()){const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)}
+  document.body.appendChild(f);f.submit();setTimeout(()=>f.remove(),3000);
+}
 function liberar(nome){
   $('form-area').style.display='none';
   $('liberado').style.display='block';
@@ -145,7 +153,8 @@ $('form').addEventListener('submit',async ev=>{
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('erro').textContent='Confere o e-mail, parece que tem algo errado.';return}
   $('erro').textContent='';$('enviar').disabled=true;$('enviar').textContent='Liberando...';
   const dados=new URLSearchParams({nome,email,insta,aceite:$('aceite').checked?'sim':'não',origem:'prompt-da-ficha',pagina:location.href});
-  try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:dados})}catch(e){}
+  enviarParaPlanilha(dados);
+  await new Promise(r=>setTimeout(r,900));
   try{localStorage.setItem('fichaLiberada',JSON.stringify({nome}))}catch(e){}
   liberar(nome.split(' ')[0]);
 });
